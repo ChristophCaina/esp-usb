@@ -10,13 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Fixed parsing of AS interfaces whose class-specific endpoint descriptor precedes the standard endpoint descriptor (e.g. Jabra Link dongles). Parsing stopped at `EP_GENERAL`, leaving `ep_addr`/`ep_mps` at 0, so every `uac_host_device_start()` failed with "Calculated packet size exceeds endpoint max packet size". Parsing now also stops at the next interface descriptor and keeps the first endpoint of an alternate setting.
 - Clamp `sample_freq_type` to `UAC_FREQ_NUM_MAX` so devices with more discrete sample rates no longer cause an out-of-bounds read of `sample_freq[]`.
-
-### Changed
-
-- The stream ring buffer is allocated in PSRAM when available (fallback: internal RAM), so larger `buffer_size` values no longer fail with `ESP_ERR_NO_MEM`.
-
 - Reject Feature Unit descriptors with `bControlSize == 0` or `bLength < 7` before dividing by `bControlSize` (BBP 575 open-time divide-by-zero DoS)
 - Retry Set Interface and endpoint sampling-frequency requests when starting or resuming a stream. Some CSR-based Bluetooth audio dongles occasionally STALL these requests right after a suspend. A failed frequency request after the retries is tolerated only on resume, when the rate was already programmed for the current stream.
+
+### Added
+
+- Kconfig option `UAC_HOST_AUDIO_BUFFER_PSRAM` (default: disabled) to allocate the stream ring buffer in PSRAM, so larger `buffer_size` values no longer fail with `ESP_ERR_NO_MEM` when internal RAM is scarce.
 
 ## [1.5.0] - 2026-05-14
 

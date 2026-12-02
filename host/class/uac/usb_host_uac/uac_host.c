@@ -2231,7 +2231,12 @@ esp_err_t uac_host_device_open(const uac_host_device_config_t *config, uac_host_
     uac_iface->user_cb = config->callback;
     uac_iface->user_cb_arg = config->callback_arg;
     // create a ringbuffer for the incoming/outgoing data in the requested memory (byte-accessible)
+#if CONFIG_SPIRAM
+    // ESPHome-Branch: usb_audio setzt buffer_heap_caps (noch) nicht -> ohne Angabe ins PSRAM
+    const uint32_t ringbuf_caps = (config->buffer_heap_caps ? config->buffer_heap_caps : MALLOC_CAP_SPIRAM) | MALLOC_CAP_8BIT;
+#else
     const uint32_t ringbuf_caps = (config->buffer_heap_caps ? config->buffer_heap_caps : MALLOC_CAP_DEFAULT) | MALLOC_CAP_8BIT;
+#endif
     uac_iface->ringbuf = xRingbufferCreateWithCaps(config->buffer_size, RINGBUF_TYPE_BYTEBUF, ringbuf_caps);
     UAC_GOTO_ON_FALSE(uac_iface->ringbuf, ESP_ERR_NO_MEM, "Unable to create ringbuffer");
     uac_iface->ringbuf_size = config->buffer_size;
